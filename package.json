@@ -1,6 +1,6 @@
 {
   "name": "@jordangarvey/git-timeline",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "A read-only terminal timeline of your Git history: one scrolling world through Earth's history, with branches as trails.",
   "license": "MIT",
   "keywords": [

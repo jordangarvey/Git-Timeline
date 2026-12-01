@@ -19,6 +19,8 @@ jobs:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
+      - name: Update npm (trusted publishing needs npm 11.5.1 or newer)
+        run: npm install -g npm@latest
       - run: npm ci
       - name: Tag must match package.json version
         run: |
@@ -27,9 +29,8 @@ jobs:
             exit 1
           fi
       - run: npm test
+      # No token: npm trusts this repo and workflow via OIDC (set up on npmjs.com).
       - run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
