@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.2 (2026-12-01)
+
+No changes to the tool. First release published by the GitHub Actions workflow, using
+npm trusted publishing.
+
 ## 0.0.1 (2026-11-26)
 
 First release.
