@@ -5,6 +5,7 @@ import type * as tty from 'tty';
 import { AnsiRenderer, Depth, Theme, themeFromEnv, themeFromOsc11 } from './ansi';
 import { InputDecoder, InputEvent } from './input';
 import { ObjectStore } from '../git/objects';
+import { loadSizes, SizedCommit } from '../git/sizes';
 import type { Repo } from '../git/repository';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -58,6 +59,7 @@ export async function runInteractive(model: unknown, repo: Repo, o: SessionOptio
     let glideTimer: NodeJS.Timeout | null = null;
     let tickTimer: NodeJS.Timeout | null = null;
     const decoder = new InputDecoder();
+    const sizing = new AbortController();
 
     const store = new ObjectStore(repo, (h) => {
       const c = (model as { commits: Map<string, { parents: string[] }> }).commits.get(h);
@@ -90,6 +92,7 @@ export async function runInteractive(model: unknown, repo: Repo, o: SessionOptio
       finished = true;
       restore();
       store.dispose();
+      sizing.abort();
       inp.off('data', onData);
       inp.pause();
       out.off('resize', schedule);
@@ -126,6 +129,16 @@ export async function runInteractive(model: unknown, repo: Repo, o: SessionOptio
     }
     function schedule(): void {
       if (!renderTimer && !finished) renderTimer = setImmediate(render);
+    }
+
+    // commit sizes are read behind the first frame, so they never hold up the start
+    async function readSizes(): Promise<void> {
+      const m = model as { list: SizedCommit[]; sizes: Map<string, number> | null };
+      const sizes = await loadSizes(repo, m.list, sizing.signal);
+      if (finished || !sizes) return;
+      m.sizes = sizes;
+      if (app.L) app.L = { ...app.L }; // features are looked up once per layout object: same layout, new object
+      schedule();
     }
 
     // the world view's camera glides to the selection
@@ -214,6 +227,7 @@ export async function runInteractive(model: unknown, repo: Repo, o: SessionOptio
     write(ENTER(o.mouse));
     if (o.motion) startTicker();
     render();
+    if (!finished) void readSizes();
     if (o.journey && !finished) { app.tourStart(); afterInput(); }
   });
 }
