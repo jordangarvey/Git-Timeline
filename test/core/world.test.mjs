@@ -24,7 +24,35 @@ test('seven commits per age: the first is in the sea, the 77th reaches the far f
   assert.equal(era(71), 'Far Future');
   assert.equal(era(77), 'Far Future');
   assert.equal(WD.eraOf(m, m.head.hash).era.name, 'Far Future');
-  assert.equal(WD.eraOfRank(5000), 10, 'bigger histories stay in the far future');
+  assert.equal(WD.eraOfRank(5000), 10);
+  assert.equal(WD.pace(m), '7 commits');
+});
+
+// A straight line of n commits.
+function line(n) {
+  const hash = (i) => i.toString(16).padStart(40, '0');
+  const recs = [{ kind: 'meta', defaultBranch: 'main' }, { kind: 'head', hash: hash(n), ref: 'refs/heads/main', detached: false, unborn: false }, { kind: 'ref', name: 'refs/heads/main', target: hash(n), targetType: 'commit' }];
+  for (let i = 1; i <= n; i++) recs.push({ kind: 'commit', h: hash(i), p: i > 1 ? [hash(i - 1)] : [], an: 'A', ae: 'a@example.com', at: 1e9 + i * 60, ai: '', cn: 'A', ce: 'a@example.com', ct: 1e9 + i * 60, ci: '', s: 'c' + i, b: '' });
+  return E.buildModel(recs);
+}
+
+test('past 77 commits the ages share the history evenly, all eleven of them', () => {
+  for (const n of [78, 80, 100, 2000]) {
+    const m = line(n), order = byRank(m);
+    const eras = order.map((h) => WD.eraOf(m, h));
+    const sizes = WD.ERAS.map((_, i) => eras.filter((e) => e.idx === i).length);
+    assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1 && Math.min(...sizes) >= 7, n + ': ' + sizes);
+    assert.equal(eras[0].idx, 0);
+    assert.equal(eras[n - 1].idx, 10, 'HEAD is in the far future');
+    eras.forEach((e, i) => assert.ok(e.first <= i + 1 && i + 1 <= e.last, n + ': commit ' + (i + 1) + ' inside ' + e.first + '..' + e.last));
+  }
+  assert.equal(WD.pace(line(2000)), 'about 182 commits');
+});
+
+test('a short history still moves on every seven commits', () => {
+  const m = line(20), order = byRank(m);
+  assert.deepEqual(order.map((h) => WD.eraOf(m, h).idx), order.map((_, i) => Math.floor(i / 7)));
+  assert.equal(WD.eraOf(m, m.head.hash).last, 20);
 });
 
 test('the world is the default view and fills the screen, with a commit box below', () => {
