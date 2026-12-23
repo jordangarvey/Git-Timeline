@@ -32,6 +32,13 @@ output is NUL-delimited. Changed files (`diff-tree --raw --numstat -z -M` agains
 first parent) and patches are read when the UI first asks for them, debounced so fast
 navigation reads only the commit you stop on, and cached for the session.
 
+`sizes.ts` counts the files every loaded commit changed (`diff-tree --stdin
+--name-status -z`, in batches of 2,000), which compares trees and never opens a file.
+The interactive view reads them after its first frame and stops when you quit; the world
+snapshot waits for them. Merges and the boundary of a shallow clone are left out. If
+objects are missing, as in a clone without trees, there are simply no sizes: every
+transport is refused, so Git cannot fetch them.
+
 ## Layout
 
 - **Paths.** Each ref claims its first-parent chain, the default branch first.

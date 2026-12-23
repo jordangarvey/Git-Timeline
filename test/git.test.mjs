@@ -7,6 +7,7 @@ import { makeRepo, require, ENV, fingerprint } from './helpers.mjs';
 
 const { openRepository, loadHistory, resolveRef } = require('../dist/git/repository.js');
 const { ObjectStore, MAX_PATCH_LINES } = require('../dist/git/objects.js');
+const { loadSizes, countFiles } = require('../dist/git/sizes.js');
 const E = require('../dist/core/engine.js');
 
 // the CLI's git calls must not see the developer's config either
@@ -165,7 +166,60 @@ test('reading a repository never changes it', async () => {
   const store = new ObjectStore(repo, (x) => (m.commits.get(x).parents[0] || null), () => {});
   await store.loadFiles(h);
   await store.loadPatch(h, 'a');
+  assert.equal((await loadSizes(repo, m.list)).get(h), 1);
   assert.equal(fingerprint(gitDir), before);
+});
+
+test('sizes: files changed per commit, without merges, empty commits or rename guessing', async () => {
+  const r = makeRepo('sizes');
+  for (let i = 0; i < 40; i++) r.write('d/' + i, String(i));
+  const root = r.commit('import');
+  r.write('A', '1').write('new\nline', '2').write('f'.repeat(40), '3');
+  const odd = r.commit('odd names');
+  const empty = r.commit('nothing');
+  r.git(['mv', 'd/0', 'moved']);
+  const mv = r.commit('rename');
+  r.git(['switch', '-q', '-c', 'side']);
+  r.write('s', '1'); const side = r.commit('side');
+  r.git(['switch', '-q', 'main']);
+  r.git(['merge', '-q', '--no-ff', '-m', 'merge', 'side']);
+  const merge = r.git(['rev-parse', 'HEAD']);
+  const { repo, m } = await model(r.dir);
+  assert.equal(m.sizes, null, 'the model starts without sizes');
+  const sizes = await loadSizes(repo, m.list);
+  assert.deepEqual([root, odd, mv, side].map((h) => sizes.get(h)), [40, 3, 2, 1]);
+  assert.ok(!sizes.has(empty) && !sizes.has(merge));
+  assert.equal(await loadSizes(repo, m.list, AbortSignal.abort()), null);
+  const stop = new AbortController();
+  const p = loadSizes(repo, m.list, stop.signal);
+  stop.abort();
+  assert.equal(await p, null, 'stopping it part way is not an error');
+  const none = new Map();
+  countFiles(Buffer.alloc(0), none);
+  assert.equal(none.size, 0);
+});
+
+test('sizes in shallow and partial clones: no guesses, no fetching', async () => {
+  const r = makeRepo('sizes-origin');
+  for (let i = 0; i < 5; i++) { r.write('f', String(i)).write('g', String(i)); r.commit('c' + i); }
+  r.git(['config', 'uploadpack.allowFilter', 'true']);
+  r.git(['config', 'uploadpack.allowAnySHA1InWant', 'true']); // a fetch would work, if one were tried
+  const clone = async (name, ...args) => {
+    const dir = r.dir + '-' + name;
+    r.git(['clone', '-q', '--no-checkout', ...args, 'file://' + r.dir, dir]);
+    const before = fingerprint(path.join(dir, '.git'));
+    const { repo, m } = await model(dir);
+    const sizes = await loadSizes(repo, m.list);
+    assert.equal(fingerprint(path.join(dir, '.git')), before, name + ': nothing was fetched');
+    return { m, sizes };
+  };
+  const shallow = await clone('sh', '--depth', '3');
+  assert.equal(shallow.sizes.size, 2, 'the boundary has no size');
+  assert.ok(shallow.m.list.filter((c) => c.shallow).every((c) => !shallow.sizes.has(c.hash)));
+  const blobless = await clone('blobless', '--filter=blob:none');
+  assert.deepEqual([...blobless.sizes.values()], [2, 2, 2, 2, 2], 'file contents are not needed');
+  const treeless = await clone('treeless', '--filter=tree:0');
+  assert.equal(treeless.sizes, null, 'no trees, no sizes');
 });
 
 test('errors: not a repository, a missing directory, a missing git', async () => {
