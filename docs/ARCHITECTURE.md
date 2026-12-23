@@ -66,6 +66,14 @@ seven. Everything is a pure function of the world column and a seed, so the scen
 scrolls with the history and is identical on every run; an animation phase moves
 water, smoke, sails, traffic and stars. Every glyph has an ASCII fallback.
 
+## Features
+
+`features.js` is where history turns into extra scenery. Each file in `features/`
+registers one feature: a list of sprites at commits or branches, and optionally a
+different figure for the selected commit. Sprites that would overlap are settled by
+priority, the random scenery makes room for the rest, and trails, commits and labels
+are drawn over the top. A new feature also needs a line in `features/index.js`.
+
 ## Rendering to the terminal
 
 The UI's Screen carries CSS-like class names (`c3 b`, `wk4`, `sG2`). `ansi.ts`
