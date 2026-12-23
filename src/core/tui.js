@@ -9,6 +9,8 @@
   'use strict';
   const E = root.GTEngine || require('./engine.js');
   const WD = root.GTWorld || require('./world.js');
+  const F = root.GTFeatures || require('./features.js');
+  if (!root.GTFeatures) require('./features/index.js');
   const WZ = [14, 10, 7, 5, 4]; // world view zoom levels: commits per screen
 
   // ---------------------------------------------------------------- glyphs
@@ -1118,7 +1120,8 @@
         const lane = seg.row / 2;
         if (lane > sy && laneOn(lane)) ridges.push({ x1: seg.x1, x2: seg.x2, h: yG - yOf(lane), level: lane - sy });
       }
-      const art = WD.paint(scr, { x0, W, tx, top, yGround: yG, bottom, ctx, unicode: s.unicode, phase: opt.interactive ? s.phase : 0, S: (c) => this.S(c), ridges });
+      const props = F.place(m, L, { x0, x1, yOf, laneOn });
+      const art = WD.paint(scr, { x0, W, tx, top, yGround: yG, bottom, ctx, unicode: s.unicode, phase: opt.interactive ? s.phase : 0, S: (c) => this.S(c), ridges, props });
       const tint = (X, y) => art.tint(X - tx, y), under = (X, y) => art.under(X - tx, y);
 
       // ---- trails
@@ -1215,9 +1218,10 @@
       }
       if (selN) {
         const y = selN.y - (flagged.has(selN.n.h) ? 2 : 1), X = tx + selN.n.x - x0;
-        [[y, s.unicode ? '▲' : 'A'], [y - 1, s.unicode ? '●' : 'o']].forEach(([yy, ch]) => {
+        const fig = F.figure(m, sel, { unicode: s.unicode }) || { feet: s.unicode ? '▲' : 'A', head: s.unicode ? '●' : 'o' };
+        [[y, fig.feet], [y - 1, fig.head]].forEach(([yy, ch]) => {
           const i = idx(selN.n.x, yy);
-          if (i >= 0) { scr.put(X, yy, ch, this.S('tv ' + under(X, yy))); ui[i] = 1; }
+          if (i >= 0) { scr.put(X, yy, ch, this.S((fig.style || 'tv') + ' ' + under(X, yy))); ui[i] = 1; }
         });
       }
       for (const ch of L.shown) {

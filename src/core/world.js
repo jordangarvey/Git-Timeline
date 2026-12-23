@@ -344,7 +344,8 @@
   // ------------------------------------------------------------ painting
   /* o: { x0, W, tx, top, yGround, bottom, ctx, unicode, phase, S, ridges: [{x1, x2, h}] }
    * top is the first row of the world area (the date row), yGround the row of
-   * the main path, bottom the last ground row. Returns tint(cx, y) so the TUI
+   * the main path, bottom the last ground row. props: [{sp, x, base}] sprites
+   * placed by features.js, which the random scenery makes room for. Returns tint(cx, y) so the TUI
    * can keep the sky and ground colour under what it draws on top. */
   function paint(scr, o) {
     const { x0, W, tx, top, yGround, bottom, ctx } = o;
@@ -557,8 +558,10 @@
         x += sp.w + gap;
       }
     }
+    const props = o.props || [];
+    const clear = (ob) => props.every((p) => ob.x + ob.sp.w < p.x || p.x + p.sp.w < ob.x || ob.base <= p.base - p.sp.h || ob.base - ob.sp.h >= p.base);
     for (const ob of objs) {
-      if (ob.x + ob.sp.w < x0 || ob.x > x0 + W) continue;
+      if (ob.x + ob.sp.w < x0 || ob.x > x0 + W || !clear(ob)) continue;
       blit(ob.sp, ob.x, ob.base, ph);
       if (ob.sp.elevator) { const py = ob.base - 1 - mod(ph, Math.max(1, ob.sp.h - 2)); put(ob.x - x0 + 1, py, U ? '◘' : '#', 'n'); }
       if (ob.sp.smoke) {
@@ -571,6 +574,9 @@
         }
       }
     }
+
+    // features stand in front of the scenery, below the date and name rows
+    for (const p of props) if (p.x + p.sp.w >= x0 && p.x <= x0 + W) blit(p.sp, p.x, p.base, ph, top + 2);
 
     // 6. ground under the main path
     for (let y = yGround + 1; y <= bottom; y++) {
@@ -655,7 +661,7 @@
     return bad;
   }
 
-  const api = { ERAS, PER_ERA, SP, AMAP, toAscii, ranks, eraOfRank, eraOf, context, paint, selfCheck, ground };
+  const api = { ERAS, PER_ERA, SP, spr, AMAP, toAscii, ranks, eraOfRank, eraOf, context, paint, selfCheck, ground };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.GTWorld = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
