@@ -61,8 +61,8 @@ navigation reads only the commit you stop on, and cached for the session.
 moon or planet, sky items, a far backdrop (sea, cliffs, hills, peaks, volcanoes,
 dunes, skylines), a hill under every trail above the default branch (layered back to
 front, fainter with height), objects standing on the topmost trail or the ground, and
-the ground itself. A commit's age is its position in the whole history divided by
-seven. Everything is a pure function of the world column and a seed, so the scenery
+the ground itself. A commit's age comes from its position in the whole history:
+seven commits to an age up to 77, and an even eleventh of the history beyond that. Everything is a pure function of the world column and a seed, so the scenery
 scrolls with the history and is identical on every run; an animation phase moves
 water, smoke, sails, traffic and stars. Every glyph has an ASCII fallback.
 

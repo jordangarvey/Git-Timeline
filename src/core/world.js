@@ -1,10 +1,10 @@
 /* git-timeline prototype · the world
  *
  * The world view: one scrolling, full-screen landscape that travels through
- * Earth's history, seven commits per environment: primordial sea, first
- * shores, first forests, dinosaurs, the ice age, the stone age, the ancient
- * world, the Middle Ages, the industrial age, the modern city and the far
- * future. Branches are trails through it: hills rise under every trail that
+ * Earth's history: primordial sea, first shores, first forests, dinosaurs, the
+ * ice age, the stone age, the ancient world, the Middle Ages, the industrial
+ * age, the modern city and the far future. Each lasts seven commits, or longer
+ * when the history is big enough to stretch across all of them. Branches are trails through it: hills rise under every trail that
  * forks up from the main path.
  *
  * This file paints the scenery into the TUI screen buffer: sky, far backdrop,
@@ -31,7 +31,7 @@
     { name: 'Far Future', short: 'Future' },
   ];
   const NE = ERAS.length;
-  const PER_ERA = 7; // commits per environment
+  const PER_ERA = 7; // fewest commits per environment
 
   // ------------------------------------------------------------ deterministic noise
   function h32(a, b) {
@@ -308,13 +308,20 @@
     }
     return R;
   }
-  const eraOfRank = (r) => Math.max(0, Math.min(NE - 1, Math.floor(r / PER_ERA)));
+  // The commits the ages are shared between. Up to NE * PER_ERA, every age is PER_ERA
+  // commits and a short history stops early; past that, the ages divide the history
+  // evenly, so the newest commit is always in the last one.
+  const spread = (N) => Math.max(NE * PER_ERA, N || 0);
+  const eraOfRank = (r, N) => Math.max(0, Math.min(NE - 1, Math.floor((r * NE) / spread(N))));
+  /** "7 commits" or "about 182 commits": the length of an age, for the UI. */
+  const pace = (m) => (m.commits.size > NE * PER_ERA ? 'about ' : '') + Math.round(spread(m.commits.size) / NE) + ' commits';
   function eraOf(m, h) {
     const N = m.commits.size;
     const r = ranks(m).get(h);
     if (r == null) return { idx: 0, era: ERAS[0], n: 0, N };
-    const idx = eraOfRank(r);
-    return { idx, era: ERAS[idx], n: r + 1, N, first: idx * PER_ERA + 1, last: idx === NE - 1 ? N : Math.min(N, (idx + 1) * PER_ERA) };
+    const idx = eraOfRank(r, N);
+    const start = (i) => Math.ceil((i * spread(N)) / NE);
+    return { idx, era: ERAS[idx], n: r + 1, N, first: start(idx) + 1, last: Math.min(N, start(idx + 1)) };
   }
   // Where each environment starts on a world layout. Past the newest commit: fog.
   function context(L, m, spacing) {
@@ -324,7 +331,7 @@
     const bx = [], be = [];
     let prev = null;
     for (let i = 0; i < nodes.length; i++) {
-      const e = eraOfRank(R.get(nodes[i].h) || 0);
+      const e = eraOfRank(R.get(nodes[i].h) || 0, m.commits.size);
       if (prev === null) { bx.push(-Infinity); be.push(e); }
       else if (e !== prev) { bx.push(Math.round((nodes[i - 1].x + nodes[i].x) / 2)); be.push(e); }
       prev = e;
@@ -661,7 +668,7 @@
     return bad;
   }
 
-  const api = { ERAS, PER_ERA, SP, spr, AMAP, toAscii, ranks, eraOfRank, eraOf, context, paint, selfCheck, ground };
+  const api = { ERAS, PER_ERA, SP, spr, AMAP, toAscii, ranks, eraOfRank, pace, eraOf, context, paint, selfCheck, ground };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.GTWorld = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
