@@ -5,7 +5,7 @@ import { E, app, VIEWS } from './harness.mjs';
 const require = createRequire(import.meta.url);
 const F = require('../../src/core/features.js');
 
-const HEADS = { true: '●○■□▼◊☼Ω', false: 'o8%$&^=Y' };
+const HEADS = { true: '●○■□▼◊ΘΩ', false: 'o8%$&^=Y' };
 const FEET = { true: '▲Δ∩╩║█', false: 'AHnWIX' };
 const commit = (h, an, ae) => ({ kind: 'commit', h, p: [], an, ae, at: 1, ct: 1, s: 'x' });
 const one = (an, ae, unicode = true) => {

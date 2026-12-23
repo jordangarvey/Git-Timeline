@@ -16,7 +16,7 @@
 (function (root) {
   'use strict';
   const F = root.GTFeatures || require('../features.js');
-  const UNICODE = { heads: Array.from('●○■□▼◊☼Ω'), feet: Array.from('▲Δ∩╩║█') };
+  const UNICODE = { heads: Array.from('●○■□▼◊ΘΩ'), feet: Array.from('▲Δ∩╩║█') };
   const ASCII = { heads: Array.from('o8%$&^=Y'), feet: Array.from('AHnWIX') };
   const COUNT = UNICODE.heads.length * UNICODE.feet.length;
   const STEP = 11; // shares no factor with COUNT, so it visits every figure; changes head and body
