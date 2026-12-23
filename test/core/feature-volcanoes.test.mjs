@@ -82,11 +82,23 @@ test('drawn in the world view, in Unicode and ASCII, and never in the graph', ()
   assert.doesNotMatch(T.renderStatic(a.m, { view: 'graph' }).toText(), /◢▀█▀◣/);
 });
 
+// This feature alone: the bare model below holds only what it reads, and would not
+// do for the other features that F.place runs.
+function alone() {
+  const path = require.resolve('../../src/core/features/volcanoes.js');
+  let feature;
+  globalThis.GTFeatures = { register: (f) => { feature = f; } };
+  delete require.cache[path];
+  try { require(path); } finally { delete globalThis.GTFeatures; }
+  return feature;
+}
+
 test('finding volcanoes among 50,000 commits is quick', () => {
   const m = { sizes: new Map() };
   for (let i = 0; i < 50000; i++) m.sizes.set(hash(i), i % 997 ? 1 + (i % 7) : 500);
-  const L = { shown: [], idx: new Map(), nodes: [], refSet: new Set() };
+  const volcanoes = alone();
   const t = performance.now();
-  F.place(m, L, { x0: 0, x1: 1, yOf: () => 1, laneOn: () => true });
+  const found = volcanoes.find(m);
   assert.ok(performance.now() - t < 500);
+  assert.equal(found.length, 51);
 });
