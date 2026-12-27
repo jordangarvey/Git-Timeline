@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The ages of Earth now stretch to fit the history. Beyond 77 commits they share it
+  evenly, instead of leaving everything after commit 70 in the far future.
+
 ## 0.0.2 (2026-12-01)
 
 No changes to the tool. First release published by the GitHub Actions workflow, using

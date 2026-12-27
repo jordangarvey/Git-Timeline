@@ -1,7 +1,7 @@
 # git-timeline
 
 Your Git history as a timeline in the terminal. It's one scrolling world that moves
-through Earth's history, a new age every seven commits: primordial sea, first shores,
+through Earth's history, at least seven commits to an age: primordial sea, first shores,
 first forests, dinosaurs, the ice age, the stone age, the ancient world, the Middle
 Ages, the industrial age, the modern city and the far future. The default branch is
 the path along the ground. Every other branch is a trail that climbs a hill and comes
@@ -145,12 +145,14 @@ Colour is never the only signal: every trail is labelled with its branch name.
 
 ## The world view
 
-- **Seven commits per age.** A commit's age comes from its position in the whole
-  history: commits 1 to 7 are in the sea, 8 to 14 on the shores, and so on to the far
-  future from commit 71. A small project stops earlier; a big one stays in the future.
-  Filters never change a commit's age.
-- **About seven commits per screen,** so one screen is roughly one age. `[` and `]`
-  change that. The dates along the top keep the real times.
+- **The ages fit the history.** A commit's age comes from its position in the whole
+  history. Up to 77 commits each age lasts seven, so a small project stops partway.
+  A bigger history is shared evenly between all eleven, so the newest commit is always
+  in the far future, and older commits move to earlier ages as the project grows.
+  Filters never change a commit's age; `--max-count` does, because it changes how much
+  history is loaded.
+- **About seven commits per screen,** so in a small project one screen is roughly one
+  age. `[` and `]` change that. The dates along the top keep the real times.
 - **Branches are trails.** The default branch runs along the ground. Every other branch
   forks up onto a trail with a hill under it. Higher trails sit further back and paler.
   Trees, dinosaurs, castles and towers stand on the topmost trail, so they never cover

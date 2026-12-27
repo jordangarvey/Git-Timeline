@@ -465,7 +465,7 @@
       const s = this.s;
       s.view = this.world() ? 'graph' : 'world';
       s.inited = false;
-      this.flash(this.world() ? 'World view: every ' + WD.PER_ERA + ' commits, a new age of Earth. v for the graph.' : 'Graph view: the plain timeline, time to scale. v for the world.');
+      this.flash(this.world() ? 'World view: ' + WD.pace(this.m) + ' to each age of Earth. v for the graph.' : 'Graph view: the plain timeline, time to scale. v for the world.');
     }
     // The journey: fly from the first commit to HEAD, camera ahead of the traveller.
     tourStart() {
@@ -1700,7 +1700,7 @@
         [G.tag, 'release tag'], ['~name', 'branch name taken from a merge message'],
         [G.lstub + G.dashH, 'history continues outside the range'], [G.warn, 'dated before its parent; drawn after it'],
         [s.unicode ? '♟' : 'i', 'you, at the selected commit'],
-        ['world', 'every ' + WD.PER_ERA + ' commits, a new age: sea, shores, forests,'],
+        ['world', WD.pace(this.m) + ' per age: sea, shores, forests,'],
         ['', 'dinosaurs, ice, stone age, ancient, medieval, industry,'],
         ['', 'city, far future. Branches are trails; hills rise under them'],
       ];
@@ -1754,14 +1754,14 @@
     const head = m.head.unborn ? 'no commits yet' : m.head.detached ? 'HEAD detached at ' + app.short(m.head.hash) : 'HEAD ' + G.arrow + ' ' + m.headBranch + ' ' + app.short(m.head.hash);
     const legend = G.commit + ' commit  ' + G.merge + ' merge  ' + G.head + ' HEAD  ' + G.tag + ' tag  ~name inferred from a merge  ' + G.lstub + ' continues outside the range  ' + G.warn + ' dated before its parent';
     if (o.view !== 'graph') {
-      // the world, end to end: one slot of 8 cells per commit, every 7 commits a new age
+      // the world, end to end: one slot of 8 cells per commit
       app.s.view = 'world';
       app.spacing = () => 8;
       const L = app.layout();
       const gap = 3, groundRows = 3, sky = 8;
       const H = 1 + sky + (Math.max(1, L.lanes) - 1) * gap + 1 + groundRows;
-      const title = (m.meta.repo || 'repository') + '  ' + head + '  ' + L.nodes.length + ' commits  ' + WD.PER_ERA + ' commits per age of Earth  (snapshot, not interactive)';
-      const note = 'world: branches are trails, hills rise under them; every ' + WD.PER_ERA + ' commits the land moves on through Earth\'s history, from the primordial sea to the far future';
+      const title = (m.meta.repo || 'repository') + '  ' + head + '  ' + L.nodes.length + ' commits  ' + WD.pace(m) + ' per age of Earth  (snapshot, not interactive)';
+      const note = 'world: branches are trails, hills rise under them; the land moves through Earth\'s history, from the primordial sea to the far future, ' + WD.pace(m) + ' to an age';
       const cols = Math.max(64, L.width + 20);
       const rows = H + 3;
       const scr = new Screen(cols, rows, !app.s.unicode);

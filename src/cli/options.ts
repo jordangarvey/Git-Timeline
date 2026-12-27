@@ -34,8 +34,8 @@ export const DEFAULT_MAX = 20000;
 export const HELP = `Usage: git-timeline [options] [path]
 
 Draws a repository's history as a timeline in your terminal: one scrolling world
-that moves through Earth's history, a new age every 7 commits, with branches as
-trails. Read-only: it never changes refs, the index, the working tree or config.
+that moves through Earth's history, at least 7 commits to an age, with branches
+as trails. Read-only: it never changes refs, the index, the working tree or config.
 
 Options:
   -C, --repo <path>     repository to open (default: the current directory)
