@@ -3,6 +3,8 @@
 //    or the command line is ever interpreted as shell text;
 //  - --no-optional-locks so `git status` never rewrites the index;
 //  - fsmonitor hooks, signatures, colour and lazy fetches of missing objects are off;
+//  - every transport is refused, so versions of Git that predate GIT_NO_LAZY_FETCH
+//    cannot fetch missing objects either;
 //  - prompts are disabled and every call has a timeout.
 import { execFile } from 'child_process';
 
@@ -27,6 +29,7 @@ function gitEnv(): NodeJS.ProcessEnv {
     ...process.env,
     GIT_TERMINAL_PROMPT: '0',
     GIT_NO_LAZY_FETCH: '1',
+    GIT_ALLOW_PROTOCOL: '',
     GIT_OPTIONAL_LOCKS: '0',
     GIT_LITERAL_PATHSPECS: '1',
     GIT_PAGER: 'cat',
@@ -40,6 +43,8 @@ export interface GitCall {
   input?: string;
   allowFail?: boolean;
   timeoutMs?: number;
+  /** Stops git early; the call then counts as failed. */
+  signal?: AbortSignal;
 }
 
 /** Shapes of the commands run, for diagnostics (`--debug` lists them). */
@@ -70,7 +75,7 @@ export function git(args: string[], o: GitCall): Promise<Buffer | null> {
       child = execFile(
         bin,
         [...PREFIX, ...args],
-        { cwd: o.cwd, env: gitEnv(), encoding: 'buffer', timeout: o.timeoutMs ?? 30000, maxBuffer: 1024 * 1024 * 1024, windowsHide: true },
+        { cwd: o.cwd, env: gitEnv(), encoding: 'buffer', timeout: o.timeoutMs ?? 30000, maxBuffer: 1024 * 1024 * 1024, windowsHide: true, signal: o.signal },
         (err, stdout, stderr) => {
           if (!err) { resolve(stdout as Buffer); return; }
           const e = err as NodeJS.ErrnoException & { killed?: boolean };

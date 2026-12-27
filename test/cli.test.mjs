@@ -154,6 +154,21 @@ test('interactive: opens on the alternate screen and puts the terminal back on q
   assert.match(out, /pwned/, 'it is shown as text instead');
 });
 
+test('a huge commit erupts, in the snapshot and in the interactive view', () => {
+  const r = makeRepo('huge');
+  r.write('a', '1'); r.commit('small');
+  for (let i = 0; i < 60; i++) r.write('v/' + i, 'x');
+  r.commit('huge');
+  for (let i = 0; i < 3; i++) { r.write('a', 'n' + i); r.commit('after ' + i); }
+  const lava = /◢▀█▀◣/;
+  assert.match(cli(['-C', r.dir, '--format', 'ascii']).stdout, lava);
+  assert.doesNotMatch(cli(['-C', r.dir, '--format', 'ascii', '--view', 'graph']).stdout, lava);
+  if (!hasScript) return;
+  const out = inTerminal(['h', 'q'], ['-C', r.dir, '--no-color']);
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, lava);
+});
+
 test('interactive: Ctrl+C quits cleanly too', { skip: !hasScript && 'needs util-linux script' }, () => {
   const r = inTerminal(['\x03']);
   assert.equal(r.status, 0);

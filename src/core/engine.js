@@ -170,6 +170,7 @@
 
   function buildModel(records) {
     const m = { meta: {}, head: { hash: null, ref: null, detached: false, unborn: true }, status: null, refs: [], commits: new Map(), list: [], children: new Map(), authors: [], shortLen: 7, warnings: [], headBranch: null };
+    m.sizes = null; // hash -> files changed; filled in later, as reading it takes a while
     const raw = [];
     for (const r of records || []) {
       if (r.kind === 'meta') m.meta = r;

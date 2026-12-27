@@ -2,6 +2,7 @@
 // git-timeline: a read-only, horizontally scrolling timeline of a Git repository.
 import { parseArgs, HELP, UsageError, Options } from './options';
 import { openRepository, loadHistory, resolveRef, RepoError } from '../git/repository';
+import { loadSizes } from '../git/sizes';
 import { GitError } from '../git/runner';
 import { detectDepth, themeFromEnv } from '../term/ansi';
 import { renderSnapshot } from './snapshot';
@@ -56,6 +57,7 @@ export async function main(argv: string[]): Promise<number> {
     }
     const depth = o.color ? detectDepth(process.env, !!process.stdout.isTTY) : 'none';
     if (format === 'ascii') {
+      if (o.view === 'world') model.sizes = await loadSizes(repo, model.list);
       const theme = o.theme === 'auto' ? themeFromEnv(process.env) || 'dark' : o.theme;
       const width = o.width !== undefined ? o.width : process.stdout.isTTY ? process.stdout.columns || 0 : 0;
       process.stdout.write(renderSnapshot(model, { unicode: !o.ascii, depth, theme, view: o.view, width, notice }));
