@@ -72,9 +72,10 @@
     return out;
   }
 
-  /** The first feature's figure for the selected commit, or null. */
+  /** The figure for the selected commit from the newest feature that has one, or null. */
   function figure(m, hash, o) {
-    for (const f of registry) {
+    for (let i = registry.length - 1; i >= 0; i--) {
+      const f = registry[i];
       const fig = f.figure && f.figure(m, hash, o);
       if (fig) return fig;
     }
